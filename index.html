@@ -1,0 +1,1267 @@
+<!DOCTYPE html>
+
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0e0e12">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>FibroApp — Meu Diário de Saúde</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root, html[data-theme], * { color-scheme: dark !important; }
+  :root {
+    --bg: #0e0e12;
+    --bg2: #16161d;
+    --bg3: #1e1e28;
+    --bg4: #262633;
+    --border: #2e2e3e;
+    --text: #e8e6f0;
+    --text2: #a09cb8;
+    --text3: #6b6785;
+    --accent: #b07de8;
+    --accent2: #7c4dbe;
+    --accent-soft: rgba(176,125,232,0.12);
+    --red: #e87d7d;
+    --red-soft: rgba(232,125,125,0.12);
+    --green: #7de8b0;
+    --green-soft: rgba(125,232,176,0.12);
+    --yellow: #e8d07d;
+    --yellow-soft: rgba(232,208,125,0.12);
+    --blue: #7db8e8;
+    --blue-soft: rgba(125,184,232,0.12);
+    --radius: 14px;
+    --radius-sm: 8px;
+  }
+
+- { box-sizing: border-box; margin: 0; padding: 0; }
+
+html {
+background: #0e0e12 !important;
+}
+
+body {
+background: #0e0e12 !important;
+background-color: #0e0e12 !important;
+color: #e8e6f0 !important;
+font-family: ‘DM Sans’, sans-serif;
+min-height: 100vh;
+font-size: 15px;
+-webkit-text-size-adjust: 100%;
+}
+
+/* LAYOUT */
+.app { display: flex; flex-direction: column; min-height: 100vh; max-width: 480px; margin: 0 auto; }
+
+/* HEADER */
+.header {
+padding: 20px 20px 0;
+display: flex;
+align-items: center;
+justify-content: space-between;
+}
+.header-title { font-family: ‘DM Serif Display’, serif; font-size: 22px; color: var(–text); }
+.header-title span { color: var(–accent); }
+.header-date { font-size: 12px; color: var(–text3); font-weight: 500; }
+
+/* NAV */
+.nav {
+display: flex;
+gap: 4px;
+padding: 16px 20px 0;
+overflow-x: auto;
+scrollbar-width: none;
+}
+.nav::-webkit-scrollbar { display: none; }
+.nav-btn {
+flex-shrink: 0;
+padding: 8px 14px;
+border-radius: 999px;
+border: 1.5px solid var(–border);
+background: transparent;
+color: var(–text2);
+font-size: 13px;
+font-weight: 500;
+cursor: pointer;
+transition: all 0.2s;
+font-family: ‘DM Sans’, sans-serif;
+display: flex; align-items: center; gap: 6px;
+}
+.nav-btn.active {
+background: var(–accent);
+border-color: var(–accent);
+color: #fff;
+}
+.nav-btn:hover:not(.active) { border-color: var(–accent); color: var(–accent); }
+
+/* CONTENT */
+.content { flex: 1; padding: 20px; }
+.page { display: none; animation: fadeIn 0.3s ease; }
+.page.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+/* CARDS */
+.card {
+background: var(–bg2);
+border: 1.5px solid var(–border);
+border-radius: var(–radius);
+padding: 18px;
+margin-bottom: 14px;
+}
+.card-title {
+font-size: 12px;
+font-weight: 600;
+text-transform: uppercase;
+letter-spacing: 0.08em;
+color: var(–text3);
+margin-bottom: 14px;
+display: flex;
+align-items: center;
+gap: 6px;
+}
+
+/* DOR SCALE */
+.dor-scale { display: flex; gap: 6px; flex-wrap: wrap; }
+.dor-btn {
+width: 42px; height: 42px;
+border-radius: 10px;
+border: 1.5px solid var(–border);
+background: var(–bg3);
+color: var(–text2);
+font-weight: 600;
+font-size: 14px;
+cursor: pointer;
+transition: all 0.15s;
+font-family: ‘DM Sans’, sans-serif;
+}
+.dor-btn:hover { transform: scale(1.08); }
+.dor-btn.sel-0 { background: var(–green-soft); border-color: var(–green); color: var(–green); }
+.dor-btn.sel-1, .dor-btn.sel-2 { background: rgba(125,232,176,0.07); border-color: #7de8c8; color: #7de8c8; }
+.dor-btn.sel-3, .dor-btn.sel-4 { background: var(–yellow-soft); border-color: var(–yellow); color: var(–yellow); }
+.dor-btn.sel-5, .dor-btn.sel-6 { background: rgba(232,180,125,0.12); border-color: #e8a87d; color: #e8a87d; }
+.dor-btn.sel-7, .dor-btn.sel-8 { background: var(–red-soft); border-color: var(–red); color: var(–red); }
+.dor-btn.sel-9, .dor-btn.sel-10 { background: rgba(200,50,50,0.18); border-color: #e84040; color: #e84040; }
+.dor-label { font-size: 11px; color: var(–text3); margin-top: 8px; display: flex; justify-content: space-between; }
+
+/* CHIPS */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+padding: 7px 13px;
+border-radius: 999px;
+border: 1.5px solid var(–border);
+background: var(–bg3);
+color: var(–text2);
+font-size: 13px;
+cursor: pointer;
+transition: all 0.15s;
+font-family: ‘DM Sans’, sans-serif;
+display: flex; align-items: center; gap: 5px;
+}
+.chip:hover { border-color: var(–accent); color: var(–accent); }
+.chip.selected { background: var(–accent-soft); border-color: var(–accent); color: var(–accent); }
+.chip.add-chip {
+border-style: dashed;
+color: var(–text3);
+font-size: 12px;
+}
+.chip.add-chip:hover { border-color: var(–accent); color: var(–accent); }
+
+/* TOGGLE */
+.toggle-row {
+display: flex;
+align-items: center;
+justify-content: space-between;
+padding: 12px 0;
+border-bottom: 1px solid var(–border);
+}
+.toggle-row:last-child { border-bottom: none; padding-bottom: 0; }
+.toggle-row:first-child { padding-top: 0; }
+.toggle-label { font-size: 14px; color: var(–text); }
+.toggle-sub { font-size: 12px; color: var(–text3); margin-top: 2px; }
+.toggle {
+width: 44px; height: 24px;
+background: var(–bg4);
+border-radius: 999px;
+border: none;
+cursor: pointer;
+position: relative;
+transition: background 0.2s;
+flex-shrink: 0;
+}
+.toggle::after {
+content: ‘’;
+position: absolute;
+top: 3px; left: 3px;
+width: 18px; height: 18px;
+border-radius: 50%;
+background: var(–text3);
+transition: all 0.2s;
+}
+.toggle.on { background: var(–accent2); }
+.toggle.on::after { left: 23px; background: #fff; }
+
+/* TEXTAREA / INPUT */
+textarea, input[type=“text”], input[type=“date”], input[type=“time”], input[type=“number”], select {
+width: 100%;
+background: #1e1e28 !important;
+background-color: #1e1e28 !important;
+border: 1.5px solid #2e2e3e;
+border-radius: var(–radius-sm);
+color: #e8e6f0 !important;
+font-family: ‘DM Sans’, sans-serif;
+font-size: 14px;
+padding: 10px 13px;
+outline: none;
+transition: border-color 0.2s;
+-webkit-appearance: none;
+color-scheme: dark;
+}
+input::placeholder, textarea::placeholder { color: #6b6785 !important; }
+input::-webkit-date-and-time-value { color: #e8e6f0 !important; }
+textarea:focus, input:focus, select:focus { border-color: var(–accent); }
+textarea { resize: none; min-height: 80px; }
+select option { background: var(–bg3); }
+
+/* BUTTON */
+.btn {
+width: 100%;
+padding: 14px;
+border-radius: var(–radius-sm);
+border: none;
+background: var(–accent);
+color: #fff;
+font-family: ‘DM Sans’, sans-serif;
+font-weight: 600;
+font-size: 15px;
+cursor: pointer;
+transition: all 0.2s;
+margin-top: 8px;
+}
+.btn:hover { background: var(–accent2); transform: translateY(-1px); }
+.btn:active { transform: translateY(0); }
+.btn-ghost {
+background: transparent;
+border: 1.5px solid var(–border);
+color: var(–text2);
+margin-top: 0;
+}
+.btn-ghost:hover { border-color: var(–accent); color: var(–accent); background: transparent; }
+.btn-sm {
+width: auto;
+padding: 8px 16px;
+font-size: 13px;
+margin-top: 0;
+}
+.btn-danger { background: var(–red); }
+.btn-danger:hover { background: #c45050; }
+
+/* STATS */
+.stats-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+.stat-card {
+background: var(–bg3);
+border: 1.5px solid var(–border);
+border-radius: var(–radius-sm);
+padding: 14px;
+}
+.stat-val { font-size: 28px; font-weight: 600; color: var(–accent); font-family: ‘DM Serif Display’, serif; }
+.stat-lbl { font-size: 11px; color: var(–text3); margin-top: 3px; }
+
+/* ALERTA ALERGIA */
+.alergia-banner {
+background: var(–red-soft);
+border: 1.5px solid var(–red);
+border-radius: var(–radius-sm);
+padding: 12px 14px;
+margin-bottom: 14px;
+display: flex;
+align-items: flex-start;
+gap: 10px;
+}
+.alergia-banner-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+.alergia-banner-title { font-size: 12px; font-weight: 600; color: var(–red); text-transform: uppercase; letter-spacing: 0.06em; }
+.alergia-banner-text { font-size: 13px; color: var(–text2); margin-top: 3px; }
+
+/* ENTRY LIST */
+.entry {
+background: var(–bg3);
+border: 1.5px solid var(–border);
+border-radius: var(–radius-sm);
+padding: 14px;
+margin-bottom: 10px;
+position: relative;
+}
+.entry-date { font-size: 11px; color: var(–text3); margin-bottom: 6px; }
+.entry-row { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; flex-wrap: wrap; }
+.entry-dor { font-size: 22px; font-weight: 700; font-family: ‘DM Serif Display’, serif; }
+.badge {
+padding: 3px 9px;
+border-radius: 999px;
+font-size: 11px;
+font-weight: 500;
+}
+.badge-accent { background: var(–accent-soft); color: var(–accent); }
+.badge-red { background: var(–red-soft); color: var(–red); }
+.badge-green { background: var(–green-soft); color: var(–green); }
+.badge-yellow { background: var(–yellow-soft); color: var(–yellow); }
+.entry-del {
+position: absolute; top: 12px; right: 12px;
+background: none; border: none;
+color: var(–text3); cursor: pointer; font-size: 16px;
+transition: color 0.15s;
+}
+.entry-del:hover { color: var(–red); }
+
+/* CONSULTA */
+.consulta-item {
+background: var(–bg3);
+border-left: 3px solid var(–accent);
+border-radius: 0 var(–radius-sm) var(–radius-sm) 0;
+padding: 12px 14px;
+margin-bottom: 10px;
+display: flex;
+justify-content: space-between;
+align-items: center;
+}
+.consulta-item.urgente { border-left-color: var(–red); }
+.consulta-info {}
+.consulta-nome { font-size: 14px; font-weight: 500; color: var(–text); }
+.consulta-det { font-size: 12px; color: var(–text3); margin-top: 3px; }
+.consulta-data { font-size: 12px; color: var(–accent); font-weight: 600; text-align: right; }
+
+/* FICHA */
+.ficha-row {
+display: flex;
+justify-content: space-between;
+align-items: center;
+padding: 10px 0;
+border-bottom: 1px solid var(–border);
+}
+.ficha-row:last-child { border-bottom: none; padding-bottom: 0; }
+.ficha-row:first-child { padding-top: 0; }
+.ficha-key { font-size: 12px; color: var(–text3); }
+.ficha-val { font-size: 14px; color: var(–text); font-weight: 500; text-align: right; }
+
+/* DOCS */
+.doc-item {
+background: var(–bg3);
+border: 1.5px solid var(–border);
+border-radius: var(–radius-sm);
+padding: 12px 14px;
+margin-bottom: 8px;
+display: flex;
+align-items: center;
+gap: 12px;
+}
+.doc-icon { font-size: 22px; flex-shrink: 0; }
+.doc-name { font-size: 13px; font-weight: 500; color: var(–text); }
+.doc-sub { font-size: 11px; color: var(–text3); margin-top: 2px; }
+.doc-del { margin-left: auto; background: none; border: none; color: var(–text3); cursor: pointer; font-size: 16px; }
+.doc-del:hover { color: var(–red); }
+
+/* MODAL */
+.modal-overlay {
+display: none;
+position: fixed; inset: 0;
+background: rgba(0,0,0,0.7);
+z-index: 100;
+align-items: flex-end;
+justify-content: center;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+background: var(–bg2);
+border: 1.5px solid var(–border);
+border-radius: var(–radius) var(–radius) 0 0;
+padding: 24px 20px 32px;
+width: 100%;
+max-width: 480px;
+animation: slideUp 0.25s ease;
+}
+@keyframes slideUp { from { transform: translateY(40px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+.modal-title { font-family: ‘DM Serif Display’, serif; font-size: 18px; margin-bottom: 18px; }
+.modal-close {
+position: absolute; top: 16px; right: 20px;
+background: none; border: none; color: var(–text2);
+font-size: 22px; cursor: pointer;
+}
+.modal { position: relative; }
+
+/* FORM ROW */
+.form-row { margin-bottom: 12px; }
+.form-label { font-size: 12px; color: var(–text3); font-weight: 500; margin-bottom: 6px; display: block; }
+
+/* TOAST */
+.toast {
+position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+background: var(–accent);
+color: #fff;
+padding: 10px 20px;
+border-radius: 999px;
+font-size: 13px;
+font-weight: 500;
+z-index: 999;
+opacity: 0;
+transition: opacity 0.3s;
+pointer-events: none;
+}
+.toast.show { opacity: 1; }
+
+/* SECTION DIVIDER */
+.section-title {
+font-size: 11px;
+font-weight: 600;
+text-transform: uppercase;
+letter-spacing: 0.1em;
+color: var(–text3);
+margin: 20px 0 10px;
+}
+
+/* SCROLL */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(–border); border-radius: 999px; }
+
+/* EMPTY STATE */
+.empty { text-align: center; padding: 40px 20px; color: var(–text3); font-size: 14px; }
+.empty-icon { font-size: 36px; margin-bottom: 10px; }
+
+/* FILE INPUT */
+.file-area {
+border: 1.5px dashed var(–border);
+border-radius: var(–radius-sm);
+padding: 20px;
+text-align: center;
+cursor: pointer;
+transition: all 0.2s;
+color: var(–text3);
+font-size: 13px;
+}
+.file-area:hover { border-color: var(–accent); color: var(–accent); }
+.file-area input { display: none; }
+
+/* INTENSIDADE DOR LABEL */
+.dor-display {
+display: flex; align-items: center; gap: 12px; margin-top: 10px;
+}
+.dor-num { font-size: 40px; font-family: ‘DM Serif Display’, serif; font-weight: 400; }
+.dor-desc { font-size: 13px; color: var(–text2); }
+
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+</style>
+
+</head>
+<body>
+<div class="app">
+
+  <!-- HEADER -->
+
+  <div class="header">
+    <div>
+      <div class="header-title">Fibro<span>App</span></div>
+      <div class="header-date" id="headerDate"></div>
+    </div>
+    <div style="font-size:28px">🌿</div>
+  </div>
+
+  <!-- NAV -->
+
+  <div class="nav">
+    <button class="nav-btn active" onclick="navTo('diario')">📓 Diário</button>
+    <button class="nav-btn" onclick="navTo('historico')">📊 Histórico</button>
+    <button class="nav-btn" onclick="navTo('agenda')">📅 Agenda</button>
+    <button class="nav-btn" onclick="navTo('ficha')">🪪 Ficha</button>
+    <button class="nav-btn" onclick="navTo('docs')">📁 Documentos</button>
+  </div>
+
+  <!-- CONTENT -->
+
+  <div class="content">
+
+```
+<!-- ═══════════════ DIÁRIO ═══════════════ -->
+<div class="page active" id="page-diario">
+
+  <!-- Alerta de Crise -->
+  <div id="criseBanner" style="display:none">
+    <div class="alergia-banner" style="border-color:#e8a87d;background:rgba(232,168,125,0.12)">
+      <div class="alergia-banner-icon">⚡</div>
+      <div>
+        <div class="alergia-banner-title" style="color:#e8a87d">Crise registrada hoje</div>
+        <div class="alergia-banner-text">Cuide-se. Lembre-se das suas estratégias de manejo.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Nível de Dor -->
+  <div class="card">
+    <div class="card-title">🌡️ Nível de dor basal hoje</div>
+    <div class="dor-scale" id="dorScale"></div>
+    <div class="dor-label"><span>Sem dor</span><span>Pior possível</span></div>
+    <div class="dor-display" id="dorDisplay" style="display:none">
+      <div class="dor-num" id="dorNum"></div>
+      <div class="dor-desc" id="dorDesc"></div>
+    </div>
+  </div>
+
+  <!-- Em Crise? -->
+  <div class="card">
+    <div class="card-title">⚡ Situação de crise</div>
+    <div class="toggle-row">
+      <div>
+        <div class="toggle-label">Estou em crise agora</div>
+        <div class="toggle-sub">Fibromialgia em intensidade elevada</div>
+      </div>
+      <button class="toggle" id="toggleCrise" onclick="toggleItem(this,'crise')"></button>
+    </div>
+    <div class="toggle-row">
+      <div>
+        <div class="toggle-label">Tomei medicamento para crise</div>
+        <div class="toggle-sub" id="medCriseNome">—</div>
+      </div>
+      <button class="toggle" id="toggleMedCrise" onclick="toggleItem(this,'medcrise')"></button>
+    </div>
+  </div>
+
+  <!-- Sintomas -->
+  <div class="card">
+    <div class="card-title">🩺 Sintomas de hoje</div>
+    <div class="chips" id="sintomas-chips">
+      <div class="chip" onclick="toggleChip(this,'sintomas')">😴 Fadiga</div>
+      <div class="chip" onclick="toggleChip(this,'sintomas')">💤 Insônia</div>
+      <div class="chip" onclick="toggleChip(this,'sintomas')">🧠 Névoa mental</div>
+      <div class="chip" onclick="toggleChip(this,'sintomas')">😰 Ansiedade</div>
+      <div class="chip" onclick="toggleChip(this,'sintomas')">😢 Baixo humor</div>
+      <div class="chip" onclick="toggleChip(this,'sintomas')">🤢 Náusea</div>
+      <div class="chip" onclick="toggleChip(this,'sintomas')">🌀 Tontura</div>
+      <div class="chip" onclick="toggleChip(this,'sintomas')">💧 Retenção</div>
+      <div class="chip" onclick="toggleChip(this,'sintomas')">🔥 Queimação</div>
+      <div class="chip" onclick="toggleChip(this,'sintomas')">⚡ Formigamento</div>
+      <div class="chip" onclick="toggleChip(this,'sintomas')">💥 Dor de cabeça</div>
+      <div class="chip" onclick="toggleChip(this,'sintomas')">🫁 Falta de ar</div>
+      <div class="chip" onclick="toggleChip(this,'sintomas')">🦵 Dores musculares</div>
+      <div class="chip" onclick="toggleChip(this,'sintomas')">🦴 Dores articulares</div>
+      <div class="chip add-chip" onclick="addCustomSintoma()">＋ Outro</div>
+    </div>
+  </div>
+
+  <!-- Medicamentos -->
+  <div class="card">
+    <div class="card-title">💊 Medicamentos de hoje</div>
+    <div class="chips" id="meds-chips">
+      <div class="chip add-chip" onclick="openModalAddMed()" id="addMedChip">＋ Adicionar</div>
+    </div>
+    <div id="medsAlertaAlergia" style="display:none;margin-top:12px">
+      <div class="alergia-banner">
+        <div class="alergia-banner-icon">⚠️</div>
+        <div>
+          <div class="alergia-banner-title">Verificar alergias</div>
+          <div class="alergia-banner-text" id="alergiasListDiario"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Observações -->
+  <div class="card">
+    <div class="card-title">📝 Observações do dia</div>
+    <textarea id="obsTexto" placeholder="Como você está se sentindo? O que aconteceu hoje? (opcional)"></textarea>
+  </div>
+
+  <button class="btn" onclick="salvarDiario()">💾 Salvar registro do dia</button>
+</div>
+
+<!-- ═══════════════ HISTÓRICO ═══════════════ -->
+<div class="page" id="page-historico">
+  <div class="stats-row" id="statsRow">
+    <div class="stat-card">
+      <div class="stat-val" id="statMedia">—</div>
+      <div class="stat-lbl">Dor média (7 dias)</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val" id="statCrises">0</div>
+      <div class="stat-lbl">Crises este mês</div>
+    </div>
+  </div>
+  <div class="section-title">Registros recentes</div>
+  <div id="historicoList">
+    <div class="empty"><div class="empty-icon">📭</div>Nenhum registro ainda.<br>Comece pelo Diário!</div>
+  </div>
+</div>
+
+<!-- ═══════════════ AGENDA ═══════════════ -->
+<div class="page" id="page-agenda">
+  <button class="btn btn-ghost" style="margin-bottom:16px" onclick="openModalConsulta()">＋ Nova consulta / evento</button>
+  <div class="section-title">Próximas consultas</div>
+  <div id="agendaList">
+    <div class="empty"><div class="empty-icon">📅</div>Nenhuma consulta agendada.</div>
+  </div>
+</div>
+
+<!-- ═══════════════ FICHA ═══════════════ -->
+<div class="page" id="page-ficha">
+
+  <!-- Alerta Alergias -->
+  <div id="fichaAlergiasBanner" style="display:none">
+    <div class="alergia-banner">
+      <div class="alergia-banner-icon">⚠️</div>
+      <div>
+        <div class="alergia-banner-title">Alergias cadastradas</div>
+        <div class="alergia-banner-text" id="fichaAlergiasTexto"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dados pessoais -->
+  <div class="card">
+    <div class="card-title">🪪 Dados pessoais</div>
+    <div class="grid2" style="gap:10px;margin-bottom:10px">
+      <div class="form-row">
+        <label class="form-label">Nome</label>
+        <input type="text" id="ficNome" placeholder="Seu nome">
+      </div>
+      <div class="form-row">
+        <label class="form-label">Data de nascimento</label>
+        <input type="date" id="ficNasc" onchange="calcIdade()">
+      </div>
+      <div class="form-row">
+        <label class="form-label">Peso (kg)</label>
+        <input type="number" id="ficPeso" placeholder="Ex: 65">
+      </div>
+      <div class="form-row">
+        <label class="form-label">Tipo sanguíneo</label>
+        <select id="ficSangue">
+          <option value="">Selecione</option>
+          <option>A+</option><option>A-</option>
+          <option>B+</option><option>B-</option>
+          <option>AB+</option><option>AB-</option>
+          <option>O+</option><option>O-</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <label class="form-label">Alergias <span style="color:var(--red)">★</span></label>
+      <input type="text" id="ficAlergias" placeholder="Ex: Dipirona, Penicilina, Látex…">
+    </div>
+  </div>
+
+  <!-- Medicações de uso contínuo -->
+  <div class="card">
+    <div class="card-title">💊 Medicações de uso contínuo</div>
+    <textarea id="ficMeds" placeholder="Ex: Amitriptilina 25mg - noturno&#10;Pregabalina 75mg - 2x ao dia&#10;Duloxetina 60mg - manhã"></textarea>
+    <div class="form-row" style="margin-top:10px">
+      <label class="form-label">Medicamento para crise</label>
+      <input type="text" id="ficMedCrise" placeholder="Ex: Tramadol 50mg" oninput="updateMedCriseLabel()">
+    </div>
+  </div>
+
+  <!-- Médicos -->
+  <div class="card">
+    <div class="card-title">👩‍⚕️ Meus médicos</div>
+    <div id="medicosList"></div>
+    <button class="btn btn-ghost btn-sm" style="margin-top:10px" onclick="openModalMedico()">＋ Adicionar médico</button>
+  </div>
+
+  <button class="btn" onclick="salvarFicha()">💾 Salvar ficha médica</button>
+</div>
+
+<!-- ═══════════════ DOCUMENTOS ═══════════════ -->
+<div class="page" id="page-docs">
+  <div class="chips" style="margin-bottom:16px">
+    <div class="chip selected" onclick="filterDocs(this,'todos')">Todos</div>
+    <div class="chip" onclick="filterDocs(this,'laudo')">📋 Laudos</div>
+    <div class="chip" onclick="filterDocs(this,'receita')">💊 Receitas</div>
+    <div class="chip" onclick="filterDocs(this,'atestado')">📄 Atestados</div>
+    <div class="chip" onclick="filterDocs(this,'encaminhamento')">🔀 Encaminhamentos</div>
+    <div class="chip" onclick="filterDocs(this,'exame')">🔬 Exames</div>
+    <div class="chip" onclick="filterDocs(this,'outro')">📎 Outros</div>
+  </div>
+
+  <label class="file-area" onclick="openModalDoc()">
+    <div style="font-size:28px;margin-bottom:6px">📎</div>
+    <div style="font-weight:500;color:var(--text2)">Adicionar documento</div>
+    <div style="font-size:12px;margin-top:4px">Toque para anexar</div>
+  </label>
+
+  <div class="section-title" style="margin-top:16px">Documentos salvos</div>
+  <div id="docsList">
+    <div class="empty"><div class="empty-icon">📁</div>Nenhum documento ainda.</div>
+  </div>
+</div>
+```
+
+  </div><!-- /content -->
+</div><!-- /app -->
+
+<!-- TOAST -->
+
+<div class="toast" id="toast"></div>
+
+<!-- MODAL ADICIONAR MÉDICO -->
+
+<div class="modal-overlay" id="modalMedico">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('modalMedico')">×</button>
+    <div class="modal-title">👩‍⚕️ Médico</div>
+    <div class="form-row"><label class="form-label">Nome</label><input type="text" id="mNome" placeholder="Dr(a). Nome"></div>
+    <div class="form-row"><label class="form-label">Especialidade</label>
+      <select id="mEsp">
+        <option>Reumatologia</option><option>Neurologia</option><option>Psiquiatria</option>
+        <option>Fisioterapia</option><option>Psicologia</option><option>Clínica Geral</option>
+        <option>Ortopedia</option><option>Endocrinologia</option><option>Outra</option>
+      </select>
+    </div>
+    <div class="form-row"><label class="form-label">Telefone / WhatsApp</label><input type="text" id="mTel" placeholder="(11) 99999-9999"></div>
+    <div class="form-row"><label class="form-label">Plano / Convênio</label><input type="text" id="mPlano" placeholder="Ex: Unimed, Particular…"></div>
+    <button class="btn" onclick="salvarMedico()">Salvar médico</button>
+  </div>
+</div>
+
+<!-- MODAL CONSULTA -->
+
+<div class="modal-overlay" id="modalConsulta">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('modalConsulta')">×</button>
+    <div class="modal-title">📅 Nova consulta</div>
+    <div class="form-row"><label class="form-label">Médico / evento</label><input type="text" id="cMedico" placeholder="Dr(a). Nome ou tipo de evento"></div>
+    <div class="grid2">
+      <div class="form-row"><label class="form-label">Data</label><input type="date" id="cData"></div>
+      <div class="form-row"><label class="form-label">Horário</label><input type="time" id="cHora"></div>
+    </div>
+    <div class="form-row"><label class="form-label">Local / endereço</label><input type="text" id="cLocal" placeholder="Clínica, endereço…"></div>
+    <div class="form-row"><label class="form-label">Tipo</label>
+      <select id="cTipo">
+        <option>Consulta de rotina</option><option>Retorno</option><option>Emergência</option>
+        <option>Exame</option><option>Fisioterapia</option><option>Procedimento</option><option>Outro</option>
+      </select>
+    </div>
+    <div class="form-row"><label class="form-label">Observações</label><textarea id="cObs" style="min-height:60px" placeholder="Levar exames, preparo…"></textarea></div>
+    <button class="btn" onclick="salvarConsulta()">Salvar consulta</button>
+  </div>
+</div>
+
+<!-- MODAL ADICIONAR MED DIÁRIO -->
+
+<div class="modal-overlay" id="modalMed">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('modalMed')">×</button>
+    <div class="modal-title">💊 Medicamento tomado</div>
+    <div class="form-row"><label class="form-label">Medicamento</label><input type="text" id="medNomeInput" placeholder="Nome do medicamento"></div>
+    <div class="form-row"><label class="form-label">Dose</label><input type="text" id="medDoseInput" placeholder="Ex: 25mg, 1 comprimido…"></div>
+    <div class="chips" id="medHorarioChips" style="margin-bottom:12px">
+      <div class="chip" onclick="toggleChip(this,'horario')">🌅 Manhã</div>
+      <div class="chip" onclick="toggleChip(this,'horario')">☀️ Tarde</div>
+      <div class="chip" onclick="toggleChip(this,'horario')">🌙 Noite</div>
+      <div class="chip" onclick="toggleChip(this,'horario')">🕐 Outro</div>
+    </div>
+    <button class="btn" onclick="confirmarMed()">Adicionar</button>
+  </div>
+</div>
+
+<!-- MODAL DOCUMENTO -->
+
+<div class="modal-overlay" id="modalDoc">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('modalDoc')">×</button>
+    <div class="modal-title">📎 Adicionar documento</div>
+    <div class="form-row"><label class="form-label">Nome / descrição</label><input type="text" id="docNome" placeholder="Ex: Laudo reumatologia Jan 2025"></div>
+    <div class="form-row"><label class="form-label">Tipo</label>
+      <select id="docTipo">
+        <option value="laudo">📋 Laudo</option>
+        <option value="receita">💊 Receita</option>
+        <option value="atestado">📄 Atestado</option>
+        <option value="encaminhamento">🔀 Encaminhamento</option>
+        <option value="exame">🔬 Exame</option>
+        <option value="outro">📎 Outro</option>
+      </select>
+    </div>
+    <div class="form-row"><label class="form-label">Data do documento</label><input type="date" id="docData"></div>
+    <div class="form-row"><label class="form-label">Médico / origem</label><input type="text" id="docMedico" placeholder="Dr(a). Nome (opcional)"></div>
+    <div class="form-row">
+      <label class="form-label">Arquivo (imagem ou PDF)</label>
+      <label class="file-area" style="padding:14px">
+        <input type="file" id="docArquivo" accept="image/*,.pdf" onchange="previewDoc(this)">
+        <div id="docPreview" style="font-size:24px;margin-bottom:4px">📎</div>
+        <div id="docPreviewNome" style="font-size:12px;color:var(--text2)">Toque para selecionar</div>
+      </label>
+    </div>
+    <button class="btn" onclick="salvarDoc()">Salvar documento</button>
+  </div>
+</div>
+
+<script>
+// ═══ STATE ═══
+let state = JSON.parse(localStorage.getItem('fibroapp') || '{}');
+if (!state.diario) state.diario = [];
+if (!state.agenda) state.agenda = [];
+if (!state.medicos) state.medicos = [];
+if (!state.docs) state.docs = [];
+if (!state.ficha) state.ficha = {};
+
+let dorSelecionada = null;
+let docArquivoData = null;
+let docFilterAtual = 'todos';
+
+// ═══ UTILS ═══
+function save() { localStorage.setItem('fibroapp', JSON.stringify(state)); }
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function formatDate(d) {
+  if (!d) return '—';
+  const [y,m,day] = d.split('-');
+  return `${day}/${m}/${y}`;
+}
+
+function today() {
+  return new Date().toISOString().split('T')[0];
+}
+
+// ═══ HEADER DATE ═══
+(function() {
+  const d = new Date();
+  const dias = ['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+  const meses = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+  document.getElementById('headerDate').textContent =
+    `${dias[d.getDay()]}, ${d.getDate()} de ${meses[d.getMonth()]}`;
+})();
+
+// ═══ NAV ═══
+function navTo(page) {
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  document.getElementById('page-'+page).classList.add('active');
+  if (page === 'historico') renderHistorico();
+  if (page === 'agenda') renderAgenda();
+  if (page === 'ficha') renderFicha();
+  if (page === 'docs') renderDocs();
+}
+
+// ═══ DOR SCALE ═══
+const dorDescs = [
+  'Sem dor 🟢','Dor mínima 🟢','Dor leve 🟡','Dor leve-mod 🟡','Dor moderada 🟠',
+  'Dor moderada 🟠','Dor significativa 🔴','Dor intensa 🔴','Dor muito intensa 🔴',
+  'Dor severa 🔴','Dor máxima 🔴'
+];
+
+(function buildDorScale() {
+  const s = document.getElementById('dorScale');
+  for (let i = 0; i <= 10; i++) {
+    const b = document.createElement('button');
+    b.className = 'dor-btn';
+    b.textContent = i;
+    b.onclick = () => selectDor(i);
+    s.appendChild(b);
+  }
+})();
+
+function selectDor(n) {
+  dorSelecionada = n;
+  document.querySelectorAll('.dor-btn').forEach((b,i) => {
+    b.className = 'dor-btn' + (i === n ? ` sel-${n}` : '');
+  });
+  const display = document.getElementById('dorDisplay');
+  display.style.display = 'flex';
+  document.getElementById('dorNum').textContent = n;
+  document.getElementById('dorNum').style.color = getDorColor(n);
+  document.getElementById('dorDesc').textContent = dorDescs[n];
+}
+
+function getDorColor(n) {
+  if (n <= 2) return 'var(--green)';
+  if (n <= 4) return 'var(--yellow)';
+  if (n <= 6) return '#e8a87d';
+  return 'var(--red)';
+}
+
+// ═══ TOGGLES ═══
+function toggleItem(btn, key) {
+  btn.classList.toggle('on');
+  if (key === 'crise') {
+    document.getElementById('criseBanner').style.display =
+      btn.classList.contains('on') ? 'block' : 'none';
+  }
+}
+
+// ═══ CHIPS ═══
+function toggleChip(el, group) {
+  el.classList.toggle('selected');
+}
+
+function addCustomSintoma() {
+  const v = prompt('Nome do sintoma:');
+  if (!v) return;
+  const chips = document.getElementById('sintomas-chips');
+  const addBtn = chips.querySelector('.add-chip');
+  const c = document.createElement('div');
+  c.className = 'chip selected';
+  c.textContent = v;
+  c.onclick = () => toggleChip(c, 'sintomas');
+  chips.insertBefore(c, addBtn);
+}
+
+// ═══ MEDS DIÁRIO ═══
+function openModalAddMed() {
+  document.getElementById('medNomeInput').value = '';
+  document.getElementById('medDoseInput').value = '';
+  document.querySelectorAll('#medHorarioChips .chip').forEach(c => c.classList.remove('selected'));
+  // Pré-preenche com meds contínuos da ficha
+  openModal('modalMed');
+}
+
+function confirmarMed() {
+  const nome = document.getElementById('medNomeInput').value.trim();
+  if (!nome) { showToast('Informe o nome do medicamento'); return; }
+  const dose = document.getElementById('medDoseInput').value.trim();
+  const horario = [...document.querySelectorAll('#medHorarioChips .chip.selected')].map(c=>c.textContent).join(', ');
+  const chips = document.getElementById('meds-chips');
+  const addBtn = document.getElementById('addMedChip');
+  const c = document.createElement('div');
+  c.className = 'chip selected';
+  c.innerHTML = `💊 ${nome}${dose ? ' · '+dose : ''}${horario ? ' · '+horario : ''}`;
+  c.onclick = () => toggleChip(c,'meds');
+  chips.insertBefore(c, addBtn);
+  // Mostrar aviso de alergias
+  const alergias = (state.ficha.alergias || '').split(',').map(a=>a.trim()).filter(Boolean);
+  if (alergias.length) {
+    document.getElementById('medsAlertaAlergia').style.display = 'block';
+    document.getElementById('alergiasListDiario').textContent = 'Alergias: ' + alergias.join(', ');
+  }
+  closeModal('modalMed');
+  showToast('Medicamento adicionado ✓');
+}
+
+function updateMedCriseLabel() {
+  const v = document.getElementById('ficMedCrise').value;
+  document.getElementById('medCriseNome').textContent = v || '—';
+}
+
+// ═══ SALVAR DIÁRIO ═══
+function salvarDiario() {
+  const sintomas = [...document.querySelectorAll('#sintomas-chips .chip.selected')].map(c=>c.textContent);
+  const meds = [...document.querySelectorAll('#meds-chips .chip.selected')].map(c=>c.textContent);
+  const crise = document.getElementById('toggleCrise').classList.contains('on');
+  const medCrise = document.getElementById('toggleMedCrise').classList.contains('on');
+  const obs = document.getElementById('obsTexto').value;
+  const dt = today();
+
+  // Remove entrada do mesmo dia se existir
+  state.diario = state.diario.filter(e => e.data !== dt);
+  state.diario.unshift({ data: dt, dor: dorSelecionada, sintomas, meds, crise, medCrise, obs });
+  save();
+  showToast('Registro salvo ✓');
+
+  // Reset
+  dorSelecionada = null;
+  document.querySelectorAll('.dor-btn').forEach(b => b.className = 'dor-btn');
+  document.getElementById('dorDisplay').style.display = 'none';
+  document.querySelectorAll('#sintomas-chips .chip').forEach(c => c.classList.remove('selected'));
+  document.querySelectorAll('#meds-chips .chip.selected').forEach(c => c.remove());
+  document.getElementById('toggleCrise').classList.remove('on');
+  document.getElementById('toggleMedCrise').classList.remove('on');
+  document.getElementById('criseBanner').style.display = 'none';
+  document.getElementById('medsAlertaAlergia').style.display = 'none';
+  document.getElementById('obsTexto').value = '';
+}
+
+// ═══ HISTÓRICO ═══
+function renderHistorico() {
+  const list = document.getElementById('historicoList');
+  if (!state.diario.length) {
+    list.innerHTML = '<div class="empty"><div class="empty-icon">📭</div>Nenhum registro ainda.</div>';
+    return;
+  }
+  // Stats
+  const ultimos7 = state.diario.slice(0,7).filter(e => e.dor !== null && e.dor !== undefined);
+  const media = ultimos7.length ? (ultimos7.reduce((a,b)=>a+(b.dor||0),0)/ultimos7.length).toFixed(1) : '—';
+  document.getElementById('statMedia').textContent = media;
+  const mesAtual = new Date().toISOString().substring(0,7);
+  const crises = state.diario.filter(e => e.crise && e.data.startsWith(mesAtual)).length;
+  document.getElementById('statCrises').textContent = crises;
+
+  list.innerHTML = state.diario.map((e,i) => `
+    <div class="entry">
+      <button class="entry-del" onclick="deletarEntrada(${i})">🗑</button>
+      <div class="entry-date">${formatDate(e.data)}</div>
+      <div class="entry-row">
+        ${e.dor !== null && e.dor !== undefined ? `<div class="entry-dor" style="color:${getDorColor(e.dor)}">${e.dor}</div>` : ''}
+        <span class="badge badge-accent">Dor ${e.dor ?? '—'}/10</span>
+        ${e.crise ? '<span class="badge badge-red">⚡ Crise</span>' : ''}
+        ${e.medCrise ? '<span class="badge badge-yellow">💊 Med crise</span>' : ''}
+      </div>
+      ${e.sintomas && e.sintomas.length ? `<div style="font-size:12px;color:var(--text2);margin-bottom:5px">${e.sintomas.join(' · ')}</div>` : ''}
+      ${e.meds && e.meds.length ? `<div style="font-size:12px;color:var(--text3)">Meds: ${e.meds.join(', ')}</div>` : ''}
+      ${e.obs ? `<div style="font-size:12px;color:var(--text2);margin-top:6px;font-style:italic">"${e.obs}"</div>` : ''}
+    </div>
+  `).join('');
+}
+
+function deletarEntrada(i) {
+  if (!confirm('Deletar este registro?')) return;
+  state.diario.splice(i,1);
+  save();
+  renderHistorico();
+}
+
+// ═══ AGENDA ═══
+function openModalConsulta() {
+  document.getElementById('cData').value = today();
+  openModal('modalConsulta');
+}
+
+function salvarConsulta() {
+  const medico = document.getElementById('cMedico').value.trim();
+  if (!medico) { showToast('Informe o médico ou evento'); return; }
+  state.agenda.push({
+    medico,
+    data: document.getElementById('cData').value,
+    hora: document.getElementById('cHora').value,
+    local: document.getElementById('cLocal').value,
+    tipo: document.getElementById('cTipo').value,
+    obs: document.getElementById('cObs').value,
+    id: Date.now()
+  });
+  // Sort by date
+  state.agenda.sort((a,b) => (a.data+a.hora).localeCompare(b.data+b.hora));
+  save();
+  closeModal('modalConsulta');
+  renderAgenda();
+  showToast('Consulta salva ✓');
+}
+
+function renderAgenda() {
+  const list = document.getElementById('agendaList');
+  if (!state.agenda.length) {
+    list.innerHTML = '<div class="empty"><div class="empty-icon">📅</div>Nenhuma consulta agendada.</div>';
+    return;
+  }
+  const td = today();
+  list.innerHTML = state.agenda.map((c,i) => {
+    const past = c.data < td;
+    return `
+    <div class="consulta-item ${past ? '' : ''}">
+      <div class="consulta-info">
+        <div class="consulta-nome">${c.medico}</div>
+        <div class="consulta-det">${c.tipo}${c.local ? ' · '+c.local : ''}</div>
+        ${c.obs ? `<div style="font-size:11px;color:var(--text3);margin-top:3px">${c.obs}</div>` : ''}
+      </div>
+      <div style="text-align:right;flex-shrink:0;margin-left:12px">
+        <div class="consulta-data" style="${past ? 'color:var(--text3)' : ''}">${formatDate(c.data)}</div>
+        ${c.hora ? `<div style="font-size:12px;color:var(--text2)">${c.hora}</div>` : ''}
+        <button onclick="deletarConsulta(${i})" style="background:none;border:none;color:var(--text3);cursor:pointer;font-size:12px;margin-top:4px" onmouseover="this.style.color='var(--red)'" onmouseout="this.style.color='var(--text3)'">remover</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function deletarConsulta(i) {
+  state.agenda.splice(i,1);
+  save();
+  renderAgenda();
+}
+
+// ═══ FICHA ═══
+function renderFicha() {
+  const f = state.ficha;
+  if (f.nome) document.getElementById('ficNome').value = f.nome;
+  if (f.nasc) document.getElementById('ficNasc').value = f.nasc;
+  if (f.peso) document.getElementById('ficPeso').value = f.peso;
+  if (f.sangue) document.getElementById('ficSangue').value = f.sangue;
+  if (f.alergias) document.getElementById('ficAlergias').value = f.alergias;
+  if (f.meds) document.getElementById('ficMeds').value = f.meds;
+  if (f.medCrise) { document.getElementById('ficMedCrise').value = f.medCrise; updateMedCriseLabel(); }
+
+  renderMedicos();
+
+  // Alergias banner
+  if (f.alergias && f.alergias.trim()) {
+    document.getElementById('fichaAlergiasBanner').style.display = 'block';
+    document.getElementById('fichaAlergiasTexto').textContent = f.alergias;
+  }
+}
+
+function calcIdade() {
+  const nasc = document.getElementById('ficNasc').value;
+  if (!nasc) return;
+  const diff = Date.now() - new Date(nasc);
+  const age = Math.floor(diff / (1000*60*60*24*365.25));
+}
+
+function salvarFicha() {
+  state.ficha = {
+    nome: document.getElementById('ficNome').value,
+    nasc: document.getElementById('ficNasc').value,
+    peso: document.getElementById('ficPeso').value,
+    sangue: document.getElementById('ficSangue').value,
+    alergias: document.getElementById('ficAlergias').value,
+    meds: document.getElementById('ficMeds').value,
+    medCrise: document.getElementById('ficMedCrise').value,
+  };
+  save();
+  updateMedCriseLabel();
+  // Atualiza banner alergias
+  if (state.ficha.alergias && state.ficha.alergias.trim()) {
+    document.getElementById('fichaAlergiasBanner').style.display = 'block';
+    document.getElementById('fichaAlergiasTexto').textContent = state.ficha.alergias;
+  } else {
+    document.getElementById('fichaAlergiasBanner').style.display = 'none';
+  }
+  showToast('Ficha salva ✓');
+}
+
+function openModalMedico() {
+  document.getElementById('mNome').value = '';
+  document.getElementById('mTel').value = '';
+  document.getElementById('mPlano').value = '';
+  openModal('modalMedico');
+}
+
+function salvarMedico() {
+  const nome = document.getElementById('mNome').value.trim();
+  if (!nome) { showToast('Informe o nome'); return; }
+  state.medicos.push({
+    nome,
+    esp: document.getElementById('mEsp').value,
+    tel: document.getElementById('mTel').value,
+    plano: document.getElementById('mPlano').value,
+    id: Date.now()
+  });
+  save();
+  renderMedicos();
+  closeModal('modalMedico');
+  showToast('Médico adicionado ✓');
+}
+
+function renderMedicos() {
+  const list = document.getElementById('medicosList');
+  if (!state.medicos.length) {
+    list.innerHTML = '<div style="font-size:13px;color:var(--text3)">Nenhum médico cadastrado.</div>';
+    return;
+  }
+  list.innerHTML = state.medicos.map((m,i) => `
+    <div class="ficha-row">
+      <div>
+        <div style="font-size:14px;font-weight:500">${m.nome}</div>
+        <div style="font-size:12px;color:var(--text3)">${m.esp}${m.plano ? ' · '+m.plano : ''}${m.tel ? ' · '+m.tel : ''}</div>
+      </div>
+      <button onclick="deletarMedico(${i})" style="background:none;border:none;color:var(--text3);cursor:pointer;font-size:14px" onmouseover="this.style.color='var(--red)'" onmouseout="this.style.color='var(--text3)'">🗑</button>
+    </div>
+  `).join('');
+}
+
+function deletarMedico(i) {
+  state.medicos.splice(i,1);
+  save();
+  renderMedicos();
+}
+
+// ═══ DOCUMENTOS ═══
+const docIcons = { laudo:'📋', receita:'💊', atestado:'📄', encaminhamento:'🔀', exame:'🔬', outro:'📎' };
+
+function openModalDoc() {
+  document.getElementById('docNome').value = '';
+  document.getElementById('docData').value = today();
+  document.getElementById('docMedico').value = '';
+  document.getElementById('docPreviewNome').textContent = 'Toque para selecionar';
+  document.getElementById('docPreview').textContent = '📎';
+  docArquivoData = null;
+  openModal('modalDoc');
+}
+
+function previewDoc(input) {
+  if (!input.files.length) return;
+  const f = input.files[0];
+  document.getElementById('docPreviewNome').textContent = f.name;
+  document.getElementById('docPreview').textContent = f.type.includes('pdf') ? '📄' : '🖼️';
+  const reader = new FileReader();
+  reader.onload = e => { docArquivoData = e.target.result; };
+  reader.readAsDataURL(f);
+}
+
+function salvarDoc() {
+  const nome = document.getElementById('docNome').value.trim();
+  if (!nome) { showToast('Informe o nome do documento'); return; }
+  state.docs.unshift({
+    nome,
+    tipo: document.getElementById('docTipo').value,
+    data: document.getElementById('docData').value,
+    medico: document.getElementById('docMedico').value,
+    arquivo: docArquivoData,
+    id: Date.now()
+  });
+  save();
+  closeModal('modalDoc');
+  renderDocs();
+  showToast('Documento salvo ✓');
+}
+
+function filterDocs(el, tipo) {
+  document.querySelectorAll('#page-docs .chip').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  docFilterAtual = tipo;
+  renderDocs();
+}
+
+function renderDocs() {
+  const list = document.getElementById('docsList');
+  let docs = state.docs;
+  if (docFilterAtual !== 'todos') docs = docs.filter(d => d.tipo === docFilterAtual);
+  if (!docs.length) {
+    list.innerHTML = '<div class="empty"><div class="empty-icon">📁</div>Nenhum documento nesta categoria.</div>';
+    return;
+  }
+  list.innerHTML = docs.map((d,i) => `
+    <div class="doc-item">
+      <div class="doc-icon">${docIcons[d.tipo]||'📎'}</div>
+      <div>
+        <div class="doc-name">${d.nome}</div>
+        <div class="doc-sub">${formatDate(d.data)}${d.medico ? ' · '+d.medico : ''}</div>
+      </div>
+      ${d.arquivo ? `<a href="${d.arquivo}" download="${d.nome}" style="margin-left:auto;margin-right:8px;color:var(--accent);font-size:18px;text-decoration:none">⬇️</a>` : ''}
+      <button class="doc-del" onclick="deletarDoc(${state.docs.indexOf(d)})">🗑</button>
+    </div>
+  `).join('');
+}
+
+function deletarDoc(i) {
+  state.docs.splice(i,1);
+  save();
+  renderDocs();
+}
+
+// ═══ MODAIS ═══
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+// Fechar clicando fora
+document.querySelectorAll('.modal-overlay').forEach(o => {
+  o.addEventListener('click', e => { if (e.target === o) o.classList.remove('open'); });
+});
+
+// ═══ INIT ═══
+(function init() {
+  // Carregar med crise label
+  if (state.ficha && state.ficha.medCrise) {
+    document.getElementById('medCriseNome').textContent = state.ficha.medCrise;
+  }
+  // Mostrar alergias no diário se houver
+  const alergias = (state.ficha?.alergias || '').split(',').map(a=>a.trim()).filter(Boolean);
+  if (alergias.length) {
+    document.getElementById('medsAlertaAlergia').style.display = 'block';
+    document.getElementById('alergiasListDiario').textContent = 'Alergias: ' + alergias.join(', ');
+  }
+})();
+</script>
+
+</body>
+</html>
